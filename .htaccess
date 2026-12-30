@@ -1,0 +1,18 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to private folders
+    RewriteRule ^(src|templates|scripts|storage|vendor|tests|tools|database)(/|$) - [F,L]
+    RewriteRule (^|/)\. - [F,L]
+
+    # Serve existing files and folders (assets) directly
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Everything else goes to the front controller
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

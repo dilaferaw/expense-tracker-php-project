@@ -1,0 +1,10 @@
+{
+    "name": "dilaferaw/expense-tracker-php-project",
+    "description": "BirrTrack - personal expense tracker in Ethiopian Birr (PHP 8 + MySQL + PDO, no framework).",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "phpmailer/phpmailer": "^6.9"
+    }
+}

@@ -1,0 +1,8 @@
+/src/config.local.php
+/storage/*
+!/storage/.gitkeep
+/vendor/
+/tools/
+*.log
+.DS_Store
+Thumbs.db
