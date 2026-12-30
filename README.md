@@ -40,7 +40,7 @@ A small personal expense tracker for Ethiopian Birr (ETB). One front controller,
    - Password: `demo1234`
    - On the code page, read the 6-digit code shown there (see below) and enter it.
 
-If your MySQL user or password is not `root` / empty, copy `src/config.local.php.example` to `src/config.local.php` and edit it.
+All settings live in the `.env` file in the project root. If your MySQL user or password is not `root` / empty, edit `DB_USER` and `DB_PASS` in `.env`.
 
 ## Setup on XAMPP (Windows)
 
@@ -57,7 +57,7 @@ XAMPP uses the same defaults (MySQL user `root`, empty password, port 3306).
 
 ## Email / verification code
 
-By default no mail server is set. BirrTrack then writes the code to `storage/dev-otp.log` and also shows it on the verification page so you can sign in. To send real email, run `composer install` in the project folder and set the `mail` values in `src/config.local.php`.
+By default no mail server is set. BirrTrack then writes the code to `storage/dev-otp.log` and also shows it on the verification page so you can sign in. To send real email, run `composer install` in the project folder and set the `MAIL_*` values in `.env`.
 
 ## If clean URLs give 404
 
@@ -80,12 +80,13 @@ You can run the same checks on your PC (Git Bash, PHP 8.1+ with `pdo_mysql`, MyS
 bash tests/ci_run.sh
 ```
 
-If your MySQL user or password is not `root` / empty, create `src/config.local.php` first.
+If your MySQL user or password is not `root` / empty, edit `DB_USER` and `DB_PASS` in `.env` first.
 
 ## Layout
 
+- `.env` — project settings (app name, database, mail)
 - `index.php` — route table / front controller
-- `src/` — bootstrap, config, Mailer, controllers
+- `src/` — bootstrap, env loader, config, Mailer, controllers
 - `templates/` — PHP view templates
 - `assets/` — app CSS and Alpine.js components (custom select + calendar)
 - `database/schema.sql` — tables
