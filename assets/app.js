@@ -25,7 +25,8 @@
           var out = [];
           var opts = this.$refs.select.options;
           for (var i = 0; i < opts.length; i++) {
-            out.push({ value: opts[i].value, label: opts[i].textContent.trim() });
+            var g = (opts[i].parentElement && opts[i].parentElement.tagName === 'OPTGROUP') ? opts[i].parentElement.label : '';
+            out.push({ value: opts[i].value, label: opts[i].textContent.trim(), group: g });
           }
           this.options = out;
         },
@@ -53,6 +54,7 @@
         ready: false,
         open: false,
         value: '',
+        time: '00:00',
         y: 0,
         m: 0,
 
@@ -61,13 +63,27 @@
           this.y = now.getFullYear();
           this.m = now.getMonth();
           this.value = this.$refs.input.value || '';
+          this.syncTimeFromValue();
           this.setViewFromValue();
           var self = this;
           this.$refs.input.addEventListener('change', function () {
             self.value = self.$refs.input.value || '';
+            self.syncTimeFromValue();
             self.setViewFromValue();
           });
           this.ready = true;
+        },
+
+        get isDateTime() {
+          return !!(this.$refs && this.$refs.input && this.$refs.input.type === 'datetime-local');
+        },
+
+        syncTimeFromValue: function () {
+          if (this.value && this.value.indexOf('T') !== -1) {
+            this.time = (this.value.split('T')[1] || '00:00').slice(0, 5);
+          } else if (this.isDateTime) {
+            this.time = '00:00';
+          }
         },
 
         pad: function (n) {
@@ -75,8 +91,9 @@
         },
 
         setViewFromValue: function () {
-          if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) {
-            var parts = this.value.split('-');
+          var v = (this.value || '').split('T')[0];
+          if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+            var parts = v.split('-');
             this.y = parseInt(parts[0], 10);
             this.m = parseInt(parts[1], 10) - 1;
           }
@@ -92,12 +109,25 @@
         },
 
         get label() {
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(this.value)) {
+          var v = (this.value || '').split('T')[0];
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
             return 'Select date';
           }
-          var parts = this.value.split('-');
+          var parts = v.split('-');
           var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          var s = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          if (this.isDateTime && (this.value || '').indexOf('T') !== -1) {
+            s += ' ' + (this.value.split('T')[1] || '').slice(0, 5);
+          }
+          return s;
+        },
+
+        updateTime: function () {
+          if (!this.value) return;
+          var datePart = this.value.split('T')[0];
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return;
+          this.value = datePart + 'T' + (this.time || '00:00');
+          this.$refs.input.value = this.value;
         },
 
         get monthLabel() {
@@ -115,7 +145,7 @@
           }
           for (var d = 1; d <= total; d++) {
             var iso = this.iso(d);
-            out.push({ blank: false, d: d, iso: iso, today: iso === today, selected: iso === this.value });
+            out.push({ blank: false, d: d, iso: iso, today: iso === today, selected: iso === (this.value || '').split('T')[0] });
           }
           return out;
         },
@@ -139,14 +169,17 @@
         },
 
         pick: function (iso) {
-          this.value = iso;
-          this.$refs.input.value = iso;
+          var t = this.isDateTime ? (this.time || '00:00') : '';
+          this.value = t ? (iso + 'T' + t) : iso;
+          this.$refs.input.value = this.value;
+          this.setViewFromValue();
           this.$refs.input.dispatchEvent(new Event('change', { bubbles: true }));
           this.open = false;
         },
 
         clear: function () {
           this.value = '';
+          this.time = '00:00';
           this.$refs.input.value = '';
           this.$refs.input.dispatchEvent(new Event('change', { bubbles: true }));
           this.open = false;
