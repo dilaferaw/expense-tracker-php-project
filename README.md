@@ -50,6 +50,25 @@ By default no mail server is set. BirrTrack then writes the code to `storage/dev
 
 Enable `rewrite_module`: WAMP tray icon → Apache → Apache modules → `rewrite_module`. The app falls back to `index.php/...` links when the module is off.
 
+## Tests and CI (GitHub Actions)
+
+Every push to `main` (and every pull request) runs `.github/workflows/ci.yml` on GitHub. No deploy is needed. It runs:
+
+1. PHP syntax check on all PHP files
+2. MySQL 8 service, then `scripts/setup.php` creates `expense_tracker` and the demo data
+3. PHPUnit unit tests (`tests/HelpersTest.php`, `tests/MailerTest.php`, `tests/DatabaseTest.php`)
+4. End-to-end smoke test (`tests/smoke.sh`) against the PHP built-in server: wrong and correct password, code page, resend cooldown, wrong and correct code, dashboard data, every main page, create a transaction, logout
+
+See the results in the repo's **Actions** tab. If a run fails, the workflow saves the log to the `ci-log` branch in `ci-failure.log`.
+
+You can run the same checks on your PC (Git Bash, PHP 8.1+ with `pdo_mysql`, MySQL running):
+
+```bash
+bash tests/ci_run.sh
+```
+
+If your MySQL user or password is not `root` / empty, create `src/config.local.php` first.
+
 ## Layout
 
 - `index.php` — route table / front controller
@@ -59,6 +78,8 @@ Enable `rewrite_module`: WAMP tray icon → Apache → Apache modules → `rewri
 - `database/schema.sql` — tables
 - `scripts/setup.php` — creates the database and demo data
 - `storage/` — logs (dev OTP log)
+- `tests/` — PHPUnit tests, smoke test, CI runner script
+- `.github/workflows/ci.yml` — GitHub Actions workflow
 
 ## Security notes
 
