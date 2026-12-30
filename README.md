@@ -42,6 +42,19 @@ A small personal expense tracker for Ethiopian Birr (ETB). One front controller,
 
 If your MySQL user or password is not `root` / empty, copy `src/config.local.php.example` to `src/config.local.php` and edit it.
 
+## Setup on XAMPP (Windows)
+
+XAMPP uses the same defaults (MySQL user `root`, empty password, port 3306).
+
+1. Start Apache and MySQL in the XAMPP Control Panel.
+2. Clone or copy this project into `C:\xampp\htdocs\expense-tracker-php-project`.
+3. Run the setup script with XAMPP's PHP:
+   ```bat
+   C:\xampp\php\php.exe C:\xampp\htdocs\expense-tracker-php-project\scripts\setup.php
+   ```
+4. Open http://localhost/expense-tracker-php-project/ and sign in with the demo login above.
+
+
 ## Email / verification code
 
 By default no mail server is set. BirrTrack then writes the code to `storage/dev-otp.log` and also shows it on the verification page so you can sign in. To send real email, run `composer install` in the project folder and set the `mail` values in `src/config.local.php`.

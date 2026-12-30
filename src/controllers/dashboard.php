@@ -42,6 +42,7 @@ function dashboard_index(): void
 
     view('dashboard', [
         'title' => 'Dashboard',
+        'user' => $user,
         'holdings' => $holdings,
         'total' => $total,
         'month' => $month,
