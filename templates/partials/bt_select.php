@@ -1,20 +1,50 @@
-<div class="bt-field" x-data="btSelect" @click.outside="open = false">
+<?php
+// expects: $selId, $selName, $selLabel, $selOptions (array of ['value','label']),
+// optional: $selValue, $selPlaceholder, $selOptgroups (array of ['label','options'])
+$selValue = $selValue ?? '';
+$selPlaceholder = $selPlaceholder ?? '';
+$selOptgroups = $selOptgroups ?? [];
+?>
+<div class="bt-field" x-data="btSelect" x-init="init()">
   <label class="bt-label" for="<?= e($selId) ?>"><?= e($selLabel) ?></label>
-  <select id="<?= e($selId) ?>" name="<?= e($selName) ?>" x-ref="select" class="bt-input" x-show="!ready">
+  <button type="button" class="bt-trigger" :aria-expanded="open.toString()" @click="open = !open" @keydown.escape="open = false">
+    <span x-text="label || '<?= e($selPlaceholder !== '' ? $selPlaceholder : 'Choose...') ?>'" :class="label ? '' : 'text-slate-400 dark:text-slate-500'"></span>
+    <i data-lucide="chevron-down" class="h-4 w-4 text-slate-400"></i>
+  </button>
+  <select x-ref="select" id="<?= e($selId) ?>" name="<?= e($selName) ?>" class="sr-only" @change="refresh()">
+    <?php if ($selPlaceholder !== ''): ?>
+      <option value="" <?= $selValue === '' ? 'selected' : '' ?>><?= e($selPlaceholder) ?></option>
+    <?php endif; ?>
+    <?php foreach ($selOptgroups as $grp): ?>
+      <?php if (!empty($grp['options'])): ?>
+        <optgroup label="<?= e($grp['label']) ?>">
+          <?php foreach ($grp['options'] as $opt): ?>
+            <option value="<?= e($opt['value']) ?>" <?= ((string)$selValue === (string)$opt['value']) ? 'selected' : '' ?>><?= e($opt['label']) ?></option>
+          <?php endforeach; ?>
+        </optgroup>
+      <?php endif; ?>
+    <?php endforeach; ?>
     <?php foreach ($selOptions as $opt): ?>
-      <option value="<?= e($opt['value']) ?>" <?= ((string)$opt['value'] === (string)$selValue) ? 'selected' : '' ?>><?= e($opt['label']) ?></option>
+      <option value="<?= e($opt['value']) ?>" <?= ((string)$selValue === (string)$opt['value']) ? 'selected' : '' ?>><?= e($opt['label']) ?></option>
     <?php endforeach; ?>
   </select>
-  <button type="button" class="bt-trigger" x-show="ready" x-cloak @click="open = !open" :aria-expanded="open.toString()">
-    <span class="truncate" x-text="label"></span>
-    <i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-slate-400"></i>
-  </button>
-  <div class="bt-popup" x-show="open" x-cloak>
-    <template x-for="opt in options" :key="opt.value">
-      <button type="button" class="bt-option" :class="{ 'is-selected': value === opt.value }" @click="choose(opt.value)">
-        <span class="truncate" x-text="opt.label"></span>
-        <span x-show="value === opt.value" class="font-bold text-brand-600">✓</span>
+  <div class="bt-popup" x-show="open" x-cloak @click.outside="open = false" x-transition>
+    <?php foreach ($selOptgroups as $grp): ?>
+      <?php if (!empty($grp['options'])): ?>
+        <div class="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500"><?= e($grp['label']) ?></div>
+        <?php foreach ($grp['options'] as $opt): ?>
+          <button type="button" class="bt-option" :class="value === '<?= e($opt['value']) ?>' ? 'is-selected' : ''" @click="choose('<?= e($opt['value']) ?>')">
+            <span><?= e($opt['label']) ?></span>
+            <i data-lucide="check" class="h-4 w-4" x-show="value === '<?= e($opt['value']) ?>'" x-cloak></i>
+          </button>
+        <?php endforeach; ?>
+      <?php endif; ?>
+    <?php endforeach; ?>
+    <?php foreach ($selOptions as $opt): ?>
+      <button type="button" class="bt-option" :class="value === '<?= e($opt['value']) ?>' ? 'is-selected' : ''" @click="choose('<?= e($opt['value']) ?>')">
+        <span><?= e($opt['label']) ?></span>
+        <i data-lucide="check" class="h-4 w-4" x-show="value === '<?= e($opt['value']) ?>'" x-cloak></i>
       </button>
-    </template>
+    <?php endforeach; ?>
   </div>
 </div>
