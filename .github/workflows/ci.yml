@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: expense_tracker
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring, curl, dom, xml, xmlwriter
+          coverage: none
+
+      - name: PHP syntax check
+        run: find . -path ./vendor -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Point the app at the CI database
+        run: |
+          cat > src/config.local.php <<'PHP'
+          <?php
+          declare(strict_types=1);
+          return [
+              'db' => [
+                  'host' => '127.0.0.1',
+                  'port' => 3306,
+                  'name' => 'expense_tracker',
+                  'user' => 'root',
+                  'pass' => 'root',
+              ],
+          ];
+          PHP
+
+      - name: Create database and demo data
+        run: php scripts/setup.php
+
+      - name: Run unit tests (PHPUnit)
+        run: |
+          curl -sSLo phpunit-10.phar https://phar.phpunit.de/phpunit-10.phar
+          php phpunit-10.phar --configuration phpunit.xml
+
+      - name: Start PHP server
+        run: |
+          php -S 127.0.0.1:8000 > /tmp/php-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:8000/index.php/login; then
+              break
+            fi
+            sleep 0.5
+          done
+
+      - name: Run end-to-end smoke test
+        run: bash tests/smoke.sh
+
+      - name: Upload PHP server log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-server-log
+          path: /tmp/php-server.log
