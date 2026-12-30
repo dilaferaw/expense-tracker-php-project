@@ -4,7 +4,7 @@ A small personal expense tracker for Ethiopian Birr (ETB). One front controller,
 
 ## What it does
 
-- Email + password login with a 6-digit email code (2FA on every login)
+- Email + password login; a 6-digit email code is used only when registering or resetting a password
 - Holdings (bank, mobile money, cash) with live balances
 - Income, expense and transfer transactions
 - Categories for income and expenses
@@ -57,7 +57,7 @@ XAMPP uses the same defaults (MySQL user `root`, empty password, port 3306).
 
 ## Email / verification code
 
-By default no mail server is set. BirrTrack then writes the code to `storage/dev-otp.log` and also shows it on the verification page so you can sign in. To send real email, run `composer install` in the project folder and set the `MAIL_*` values in `.env`.
+By default no mail server is set. BirrTrack then writes the code to `storage/dev-otp.log` and also shows it on the verification page so you can verify your account or reset your password. To send real email, run `composer install` in the project folder and set the `MAIL_*` values in `.env`.
 
 ## If clean URLs give 404
 
