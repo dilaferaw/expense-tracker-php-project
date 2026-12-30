@@ -40,19 +40,7 @@ jobs:
 
       - name: Point the app at the CI database
         run: |
-          cat > src/config.local.php <<'PHP'
-          <?php
-          declare(strict_types=1);
-          return [
-              'db' => [
-                  'host' => '127.0.0.1',
-                  'port' => 3306,
-                  'name' => 'expense_tracker',
-                  'user' => 'root',
-                  'pass' => 'root',
-              ],
-          ];
-          PHP
+          sed -i 's/^DB_PASS=.*/DB_PASS=root/' .env
 
       - name: Run tests (setup, PHPUnit, smoke)
         run: bash tests/ci_run.sh 2>&1 | tee /tmp/ci.log
