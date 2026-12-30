@@ -1,0 +1,22 @@
+<?php
+// Copy this file to src/config.local.php to change local settings.
+// src/config.local.php is ignored by git. Never commit real secrets.
+return [
+    // 'app_env' => 'local',
+    // 'db' => [
+    //     'host' => '127.0.0.1',
+    //     'port' => 3306,
+    //     'name' => 'expense_tracker',
+    //     'user' => 'root',
+    //     'pass' => '',
+    // ],
+    // 'mail' => [
+    //     'host' => 'smtp.gmail.com',
+    //     'port' => 587,
+    //     'user' => 'you@gmail.com',
+    //     'pass' => 'your-app-password',
+    //     'secure' => 'tls',
+    //     'from' => 'you@gmail.com',
+    //     'from_name' => 'BirrTrack',
+    // ],
+];
