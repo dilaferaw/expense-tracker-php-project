@@ -7,6 +7,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $root = dirname(__DIR__);
+define('APP_BOOTSTRAPPED', true);
 $config = require $root . '/src/config.php';
 if (is_file($root . '/src/config.local.php')) {
     $local = require $root . '/src/config.local.php';
@@ -34,7 +35,7 @@ try {
     ]);
 } catch (Throwable $ex) {
     fwrite(STDERR, "Cannot connect to MySQL at $host:$port as '$user'.\n" . $ex->getMessage() . "\n");
-    fwrite(STDERR, "Check that WAMP MySQL is running. If your root password is not empty, copy src/config.local.php.example to src/config.local.php and edit it.\n");
+    fwrite(STDERR, "Check that MySQL is running. If your MySQL user or password is not root / empty, edit DB_USER and DB_PASS in the .env file.\n");
     exit(1);
 }
 
