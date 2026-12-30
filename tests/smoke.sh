@@ -112,7 +112,7 @@ pass "all main pages load"
 curl -sS -o "$TMP/new.html" -b "$JAR" -c "$JAR" "$BASE/transactions/new"
 token=$(token_from "$TMP/new.html")
 holding=$(option_value "$TMP/new.html" "CBE")
-category=$(option_value "$TMP/new.html" "Food & Drinks")
+category=$(option_value "$TMP/new.html" "Food &amp; Drinks")
 [ -n "$holding" ] || fail "CBE option not found on transaction form"
 [ -n "$category" ] || fail "Food & Drinks option not found on transaction form"
 code=$(curl -sS -o /dev/null -D "$TMP/h3.txt" -w '%{http_code}' -b "$JAR" -c "$JAR" \
