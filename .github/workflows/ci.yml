@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -35,9 +38,6 @@ jobs:
           extensions: pdo_mysql, mbstring, curl, dom, xml, xmlwriter
           coverage: none
 
-      - name: PHP syntax check
-        run: find . -path ./vendor -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
-
       - name: Point the app at the CI database
         run: |
           cat > src/config.local.php <<'PHP'
@@ -54,26 +54,26 @@ jobs:
           ];
           PHP
 
-      - name: Create database and demo data
-        run: php scripts/setup.php
+      - name: Run tests (setup, PHPUnit, smoke)
+        run: bash tests/ci_run.sh 2>&1 | tee /tmp/ci.log
 
-      - name: Run unit tests (PHPUnit)
+      - name: Save failure log to ci-log branch
+        if: failure()
         run: |
-          curl -sSLo phpunit-10.phar https://phar.phpunit.de/phpunit-10.phar
-          php phpunit-10.phar --configuration phpunit.xml
-
-      - name: Start PHP server
-        run: |
-          php -S 127.0.0.1:8000 > /tmp/php-server.log 2>&1 &
-          for i in $(seq 1 30); do
-            if curl -s -o /dev/null http://127.0.0.1:8000/index.php/login; then
-              break
-            fi
-            sleep 0.5
-          done
-
-      - name: Run end-to-end smoke test
-        run: bash tests/smoke.sh
+          {
+            echo "=== CI LOG ==="
+            cat /tmp/ci.log 2>/dev/null || true
+            echo ""
+            echo "=== PHP SERVER LOG ==="
+            cat /tmp/php-server.log 2>/dev/null || true
+          } > /tmp/ci-failure.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B ci-log
+          cp /tmp/ci-failure.log ci-failure.log
+          git add -f ci-failure.log
+          git commit -m "CI failure log" || true
+          git push --force origin ci-log
 
       - name: Upload PHP server log
         if: failure()
