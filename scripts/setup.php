@@ -83,7 +83,7 @@ try {
 
     $holdings = [];
     $stmt = $pdo->prepare('INSERT INTO holdings (user_id, name, type, opening_balance, created_at) VALUES (?, ?, ?, ?, NOW())');
-    foreach ([['CBE', 'bank', 5000.00], ['Telebirr', 'mobile_money', 1200.00], ['Cash', 'cash', 800.00]] as $h) {
+    foreach ([['CBE', 'bank', 5000.00], ['Telebirr', 'mobile_money', 15000.00], ['Cash', 'cash', 800.00]] as $h) {
         $stmt->execute([$userId, $h[0], $h[1], $h[2]]);
         $holdings[$h[0]] = (int)$pdo->lastInsertId();
     }
