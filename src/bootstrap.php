@@ -27,7 +27,7 @@ error_reporting(E_ALL);
 ini_set('log_errors', '1');
 ini_set('display_errors', ((string)($config['app_env'] ?? 'local') === 'local') ? '1' : '0');
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
+if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
     session_name('birrtrack_session');
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
     session_set_cookie_params([
@@ -295,8 +295,9 @@ function create_and_send_otp(array $user): void
     $pdo = db();
     $pdo->prepare('UPDATE otp_codes SET used = 1 WHERE user_id = ? AND used = 0')->execute([(int)$user['id']]);
     $code = (string)random_int(100000, 999999);
-    $stmt = $pdo->prepare('INSERT INTO otp_codes (user_id, code_hash, expires_at, attempts, used, created_at) VALUES (?, ?, ?, 0, 0, NOW())');
-    $stmt->execute([(int)$user['id'], password_hash($code, PASSWORD_DEFAULT), date('Y-m-d H:i:s', time() + OTP_TTL)]);
+    $now = date('Y-m-d H:i:s');
+    $stmt = $pdo->prepare('INSERT INTO otp_codes (user_id, code_hash, expires_at, attempts, used, created_at) VALUES (?, ?, ?, 0, 0, ?)');
+    $stmt->execute([(int)$user['id'], password_hash($code, PASSWORD_DEFAULT), date('Y-m-d H:i:s', time() + OTP_TTL), $now]);
     $sent = Mailer::sendOtp((string)$user['email'], (string)($user['name'] ?? ''), $code);
     $_SESSION['otp_user_id'] = (int)$user['id'];
     $_SESSION['otp_email'] = (string)$user['email'];
